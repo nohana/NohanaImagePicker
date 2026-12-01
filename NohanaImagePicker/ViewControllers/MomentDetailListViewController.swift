@@ -119,8 +119,9 @@ final class MomentDetailListViewController: UICollectionViewController, UICollec
             return
         }
         DispatchQueue.main.async {
-            let toIndexPath = IndexPath(item: indexPath.item, section: 0)
-            self.collectionView?.scrollToItem(at: toIndexPath, at: UICollectionView.ScrollPosition.centeredHorizontally, animated: false)
+            if let collectionView = self.collectionView {
+                DetailPage.show(page: indexPath.item, in: collectionView)
+            }
         }
     }
 
