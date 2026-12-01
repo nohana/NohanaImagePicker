@@ -49,16 +49,16 @@
                                     </subviews>
                                 </view>
                                 <constraints>
-                                    <constraint firstAttribute="trailingMargin" secondItem="SAB-CG-yTH" secondAttribute="trailing" constant="-8" id="Ozl-je-kIy"/>
-                                    <constraint firstItem="p52-oV-luk" firstAttribute="top" secondItem="B1J-qw-neH" secondAttribute="topMargin" constant="-8" id="TM5-LJ-zRQ"/>
-                                    <constraint firstAttribute="trailingMargin" secondItem="p52-oV-luk" secondAttribute="trailing" constant="-8" id="Uco-6f-P2e"/>
-                                    <constraint firstAttribute="bottomMargin" secondItem="SAB-CG-yTH" secondAttribute="bottom" constant="-8" id="UdU-En-fAc"/>
-                                    <constraint firstAttribute="bottomMargin" secondItem="uIX-eu-LJS" secondAttribute="bottom" constant="-8" id="aMz-ko-7PI"/>
-                                    <constraint firstItem="uIX-eu-LJS" firstAttribute="leading" secondItem="B1J-qw-neH" secondAttribute="leadingMargin" constant="-8" id="dfW-Me-z53"/>
-                                    <constraint firstItem="SAB-CG-yTH" firstAttribute="top" secondItem="B1J-qw-neH" secondAttribute="topMargin" constant="-8" id="hLx-99-xAs"/>
-                                    <constraint firstItem="SAB-CG-yTH" firstAttribute="leading" secondItem="B1J-qw-neH" secondAttribute="leadingMargin" constant="-8" id="pqW-ko-Neo"/>
-                                    <constraint firstItem="uIX-eu-LJS" firstAttribute="top" secondItem="B1J-qw-neH" secondAttribute="topMargin" constant="-8" id="qrS-6z-o13"/>
-                                    <constraint firstAttribute="trailingMargin" secondItem="uIX-eu-LJS" secondAttribute="trailing" constant="-8" id="uXk-a8-rS3"/>
+                                    <constraint firstAttribute="trailing" secondItem="SAB-CG-yTH" secondAttribute="trailing" id="Ozl-je-kIy"/>
+                                    <constraint firstItem="p52-oV-luk" firstAttribute="top" secondItem="B1J-qw-neH" secondAttribute="top" id="TM5-LJ-zRQ"/>
+                                    <constraint firstAttribute="trailing" secondItem="p52-oV-luk" secondAttribute="trailing" id="Uco-6f-P2e"/>
+                                    <constraint firstAttribute="bottom" secondItem="SAB-CG-yTH" secondAttribute="bottom" id="UdU-En-fAc"/>
+                                    <constraint firstAttribute="bottom" secondItem="uIX-eu-LJS" secondAttribute="bottom" id="aMz-ko-7PI"/>
+                                    <constraint firstItem="uIX-eu-LJS" firstAttribute="leading" secondItem="B1J-qw-neH" secondAttribute="leading" id="dfW-Me-z53"/>
+                                    <constraint firstItem="SAB-CG-yTH" firstAttribute="top" secondItem="B1J-qw-neH" secondAttribute="top" id="hLx-99-xAs"/>
+                                    <constraint firstItem="SAB-CG-yTH" firstAttribute="leading" secondItem="B1J-qw-neH" secondAttribute="leading" id="pqW-ko-Neo"/>
+                                    <constraint firstItem="uIX-eu-LJS" firstAttribute="top" secondItem="B1J-qw-neH" secondAttribute="top" id="qrS-6z-o13"/>
+                                    <constraint firstAttribute="trailing" secondItem="uIX-eu-LJS" secondAttribute="trailing" id="uXk-a8-rS3"/>
                                 </constraints>
                                 <size key="customSize" width="78" height="78"/>
                                 <connections>
@@ -171,10 +171,10 @@
                                 </view>
                                 <gestureRecognizers/>
                                 <constraints>
-                                    <constraint firstItem="TaH-na-weq" firstAttribute="leading" secondItem="4BH-1n-74w" secondAttribute="leadingMargin" constant="-8" id="2bU-Ed-gqS"/>
-                                    <constraint firstAttribute="bottomMargin" secondItem="TaH-na-weq" secondAttribute="bottom" constant="-8" id="HoU-v6-2aB"/>
-                                    <constraint firstItem="TaH-na-weq" firstAttribute="top" secondItem="4BH-1n-74w" secondAttribute="topMargin" constant="-8" id="TPG-Ka-kXL"/>
-                                    <constraint firstAttribute="trailingMargin" secondItem="TaH-na-weq" secondAttribute="trailing" constant="-8" id="dC6-VK-bQ1"/>
+                                    <constraint firstItem="TaH-na-weq" firstAttribute="leading" secondItem="4BH-1n-74w" secondAttribute="leading" id="2bU-Ed-gqS"/>
+                                    <constraint firstAttribute="bottom" secondItem="TaH-na-weq" secondAttribute="bottom" id="HoU-v6-2aB"/>
+                                    <constraint firstItem="TaH-na-weq" firstAttribute="top" secondItem="4BH-1n-74w" secondAttribute="top" id="TPG-Ka-kXL"/>
+                                    <constraint firstAttribute="trailing" secondItem="TaH-na-weq" secondAttribute="trailing" id="dC6-VK-bQ1"/>
                                 </constraints>
                                 <connections>
                                     <outlet property="imageView" destination="gvn-6K-4TG" id="lcB-jp-S3E"/>

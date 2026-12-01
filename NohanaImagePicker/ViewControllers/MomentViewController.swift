@@ -28,10 +28,11 @@ final class MomentViewController: UICollectionViewController, UICollectionViewDe
         if UIApplication.shared.currentStatusBarOrientation.isPortrait {
             numberOfColumns = nohanaImagePickerController.numberOfColumnsInPortrait
         }
-        let cellMargin: CGFloat = 2
-        let cellWidth = (view.frame.width - cellMargin * (CGFloat(numberOfColumns) - 1)) / CGFloat(numberOfColumns)
-        return CGSize(width: cellWidth, height: cellWidth)
+        return GridLayout.cellSize(availableWidth: GridLayout.availableWidth(of: collectionView), numberOfColumns: numberOfColumns)
     }
+
+    /// The width the cells were last laid out for.
+    private var laidOutWidth: CGFloat = 0
 
     // The same size is used for prefetching and for requests, so that the cached thumbnails are used.
     var thumbnailSize: CGSize {
@@ -70,6 +71,18 @@ final class MomentViewController: UICollectionViewController, UICollectionViewDe
         }
     }
     
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // Lay the cells out again when the width they can use changes, e.g. when the device is folded or unfolded,
+        // or when the bar buttons move beside the content. Otherwise the cells keep the size for the previous width.
+        let width = GridLayout.availableWidth(of: collectionView)
+        guard width != laidOutWidth else {
+            return
+        }
+        laidOutWidth = width
+        collectionView.collectionViewLayout.invalidateLayout()
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         setToolbarTitle(nohanaImagePickerController)
