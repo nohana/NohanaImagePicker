@@ -25,6 +25,23 @@ enum DetailPage {
         CGPoint(x: CGFloat(item) * pageWidth - contentInset.left, y: -contentInset.top)
     }
 
+    /// The item of the page that covers the middle of the view, within `0..<numberOfItems`.
+    static func item(atOffsetX offsetX: CGFloat, pageWidth: CGFloat, numberOfItems: Int) -> Int {
+        guard pageWidth > 0, numberOfItems > 0 else {
+            return 0
+        }
+        let item = Int(((offsetX + pageWidth * 0.5) / pageWidth).rounded(.down))
+        return min(max(item, 0), numberOfItems - 1)
+    }
+
+    /// Whether the user is paging, by touching, dragging or flicking. The current page changes only then: other
+    /// scrolls also change the content offset, e.g. when the view is resized while the device is folded, and the
+    /// current page would change before `viewWillTransition(to:with:)` saves it.
+    @MainActor
+    static func isPagedByUser(_ scrollView: UIScrollView) -> Bool {
+        scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating
+    }
+
     /// Shows the page of `item`. `scrollToItem(at:at:animated:)` is not used: it moves the content to the top of the
     /// view, ignoring the top content inset, so the pages would slide up under the top bar after a size change.
     @MainActor

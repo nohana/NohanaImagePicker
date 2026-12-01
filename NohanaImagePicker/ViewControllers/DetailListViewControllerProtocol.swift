@@ -57,6 +57,21 @@ extension DetailListViewControllerProtocol {
         collectionView.scrollToItem(at: IndexPath(item: item, section: 0), at: .centeredHorizontally, animated: false)
     }
 
+    /// Set `currentIndexPath` to the page shown now. Call this when the user pages (see `DetailPage.isPagedByUser(_:)`)
+    /// and when a scrolling animation ends, e.g. when VoiceOver pages.
+    @MainActor
+    func updateCurrentPage() {
+        guard let collectionView else {
+            return
+        }
+        let item = DetailPage.item(
+            atOffsetX: collectionView.contentOffset.x,
+            pageWidth: collectionView.bounds.width,
+            numberOfItems: collectionView.numberOfItems(inSection: 0)
+        )
+        currentIndexPath = IndexPath(item: item, section: currentIndexPath.section)
+    }
+
     /// Show `image` (the preview or the thumbnail of the opened photo) on the page of `currentIndexPath` until its
     /// high quality image is loaded, so that the page is not empty while it opens.
     @MainActor
