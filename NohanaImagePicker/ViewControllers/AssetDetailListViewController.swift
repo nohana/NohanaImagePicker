@@ -148,17 +148,14 @@ class AssetDetailListViewController: AssetListViewController, DetailListViewCont
     // MARK: - UIScrollViewDelegate
 
     override func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        guard let collectionView = collectionView else {
+        guard DetailPage.isPagedByUser(scrollView) else {
             return
         }
-        let row = Int((collectionView.contentOffset.x + cellSize.width * 0.5) / cellSize.width)
-        if row < 0 {
-            currentIndexPath = IndexPath(row: 0, section: currentIndexPath.section)
-        } else if row >= collectionView.numberOfItems(inSection: 0) {
-            currentIndexPath = IndexPath(row: collectionView.numberOfItems(inSection: 0) - 1, section: currentIndexPath.section)
-        } else {
-            currentIndexPath = IndexPath(row: row, section: currentIndexPath.section)
-        }
+        updateCurrentPage()
+    }
+
+    override func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        updateCurrentPage()
     }
 
     // MARK: - UICollectionViewDelegateFlowLayout
