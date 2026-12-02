@@ -58,10 +58,11 @@ final class MomentViewController: UICollectionViewController, UICollectionViewDe
         // Building the sections reads the whole library, so do it off the main thread
         // while the activity indicator is shown.
         let mediaType = nohanaImagePickerController.mediaType
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        DispatchQueue.global(qos: .userInitiated).async { [weak self, weak nohanaImagePickerController] in
             let sections = MomentInfoSectionCreater().createSections(mediaType: mediaType)
             DispatchQueue.main.async {
-                guard let self = self else { return }
+                // The picker may have been released while the sections were created.
+                guard let self, nohanaImagePickerController != nil else { return }
                 self.momentInfoSectionList = sections
                 self.isLoading = false
                 self.collectionView?.reloadData()
@@ -95,7 +96,8 @@ final class MomentViewController: UICollectionViewController, UICollectionViewDe
         guard count != nil && count! > 0 else {
             return
         }
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self, weak nohanaImagePickerController] in
+            guard let self, nohanaImagePickerController != nil else { return }
             self.collectionView?.scrollToItem(at: indexPath, at: .bottom, animated: false)
         }
     }

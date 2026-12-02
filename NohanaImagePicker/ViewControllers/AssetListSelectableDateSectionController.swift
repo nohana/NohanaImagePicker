@@ -123,8 +123,8 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
         guard count != nil && count! > 0 else {
             return
         }
-        DispatchQueue.main.async {
-            self.collectionView?.scrollToItem(at: indexPath, at: .bottom, animated: false)
+        DispatchQueue.main.async { [weak self] in
+            self?.collectionView?.scrollToItem(at: indexPath, at: .bottom, animated: false)
         }
     }
 

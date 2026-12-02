@@ -118,10 +118,9 @@ final class MomentDetailListViewController: UICollectionViewController, UICollec
         guard momentInfoSection.assetResult.count > 0 else {
             return
         }
-        DispatchQueue.main.async {
-            if let collectionView = self.collectionView {
-                DetailPage.show(page: indexPath.item, in: collectionView)
-            }
+        DispatchQueue.main.async { [weak self, weak nohanaImagePickerController] in
+            guard let self, nohanaImagePickerController != nil, let collectionView = self.collectionView else { return }
+            DetailPage.show(page: indexPath.item, in: collectionView)
         }
     }
 
