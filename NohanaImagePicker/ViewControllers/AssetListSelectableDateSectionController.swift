@@ -24,11 +24,16 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
         case photoAuthorizationLimited = 0
     }
 
-    private unowned let nohanaImagePickerController: NohanaImagePickerController
+    // Weak, because work queued on the main queue (e.g. a photo library change) can reach this controller after
+    // the picker is released.
+    private weak var nohanaImagePickerController: NohanaImagePickerController?
     private var photoKitAssetList: PhotoKitAssetList
     var dateSectionList: [AssetDateSection] = []
     
     var cellSize: CGSize {
+        guard let nohanaImagePickerController else {
+            return .zero
+        }
         var numberOfColumns = nohanaImagePickerController.numberOfColumnsInLandscape
         if UIApplication.shared.currentStatusBarOrientation.isPortrait {
             numberOfColumns = nohanaImagePickerController.numberOfColumnsInPortrait
@@ -45,7 +50,7 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
     }
 
     private lazy var isHiddenPhotoAuthorizationLimitedCell: Bool = {
-        guard !nohanaImagePickerController.isHiddenPhotoAuthorizationLimitedView else {
+        guard let nohanaImagePickerController, !nohanaImagePickerController.isHiddenPhotoAuthorizationLimitedView else {
             return true
         }
 
@@ -74,12 +79,15 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        guard let nohanaImagePickerController else {
+            return
+        }
         view.backgroundColor = nohanaImagePickerController.config.color.background ?? .systemBackground
         setUpToolbarItems()
         addPickPhotoKitAssetNotificationObservers()
         setUpActivityIndicator()
         collectionView.prefetchDataSource = self
-        collectionView.register(UINib(nibName: "PhotoAuthorizationLimitedCell", bundle: self.nohanaImagePickerController.assetBundle), forCellWithReuseIdentifier: PhotoAuthorizationLimitedCell.defaultReusableId)
+        collectionView.register(UINib(nibName: "PhotoAuthorizationLimitedCell", bundle: nohanaImagePickerController.assetBundle), forCellWithReuseIdentifier: PhotoAuthorizationLimitedCell.defaultReusableId)
         PHPhotoLibrary.shared().register(self)
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
@@ -103,7 +111,9 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        setToolbarTitle(nohanaImagePickerController)
+        if let nohanaImagePickerController {
+            setToolbarTitle(nohanaImagePickerController)
+        }
         updateDoneBarButtonColor()
         collectionView?.reloadData()
     }
@@ -119,6 +129,9 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
     }
 
     private func updateDoneBarButtonColor() {
+        guard let nohanaImagePickerController else {
+            return
+        }
         setDoneButtonColor(parent?.navigationItem.rightBarButtonItem, nohanaImagePickerController)
     }
 
@@ -147,13 +160,17 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
                 fatalError("failed to dequeueReusableCellWithIdentifier(\"PhotoAuthorizationLimitedCell\")")
             }
             cell.delegate = self
-            let isHidden = isHiddenPhotoAuthorizationLimitedCell
-            cell.update(isHidden, nohanaImagePickerController: nohanaImagePickerController)
+            if let nohanaImagePickerController {
+                cell.update(isHiddenPhotoAuthorizationLimitedCell, nohanaImagePickerController: nohanaImagePickerController)
+            }
             return cell
         }
 
         guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "AssetCell", for: indexPath) as? AssetCell else {
                 fatalError("failed to dequeueReusableCellWithIdentifier(\"AssetCell\")")
+        }
+        guard let nohanaImagePickerController else {
+            return cell
         }
         let indexPath: IndexPath = .init(row: indexPath.row, section: indexPath.section - 1)
         let asset = PhotoKitAsset(asset: dateSectionList[indexPath.section].assetResult[indexPath.row])
@@ -178,8 +195,10 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
             let album = dateSectionList[sectionListIndex]
             header.date = album.creationDate
             header.delegate = self
-            let assets = dateSectionList[sectionListIndex].assetResult.map { PhotoKitAsset(asset: $0) }
-            header.update(assets: assets, indexPath: indexPath, nohanaImagePickerController: nohanaImagePickerController)
+            if let nohanaImagePickerController {
+                let assets = dateSectionList[sectionListIndex].assetResult.map { PhotoKitAsset(asset: $0) }
+                header.update(assets: assets, indexPath: indexPath, nohanaImagePickerController: nohanaImagePickerController)
+            }
             return header
 
         default:
@@ -192,11 +211,10 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         if Section(rawValue: indexPath.section) == .photoAuthorizationLimited {
             let width = GridLayout.availableWidth(of: collectionView)
-            if isHiddenPhotoAuthorizationLimitedCell {
+            guard let nohanaImagePickerController, !isHiddenPhotoAuthorizationLimitedCell else {
                 return CGSize(width: width, height: 1)
-            } else {
-                return PhotoAuthorizationLimitedCell.cellSize(nohanaImagePickerController, width: width)
             }
+            return PhotoAuthorizationLimitedCell.cellSize(nohanaImagePickerController, width: width)
         } else {
             return cellSize
         }
@@ -235,6 +253,9 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
             return
         }
 
+        guard let nohanaImagePickerController else {
+            return
+        }
         let sectionListIndex = indexPath.section - 1
         nohanaImagePickerController.delegate?.nohanaImagePicker?(nohanaImagePickerController, didSelectPhotoKitAsset: dateSectionList[sectionListIndex].assetResult[indexPath.row])
     }
@@ -253,18 +274,18 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
                 previewViewController.preferredContentSize = contentSize
                 return previewViewController
             }, actionProvider: { [weak self] _ in
-                guard let self = self else { return nil }
-                if self.nohanaImagePickerController.pickedAssetList.isPicked(asset) {
-                    let title = self.nohanaImagePickerController.config.strings.albumListTitle ?? NSLocalizedString("action.title.deselect", tableName: "NohanaImagePicker", bundle: self.nohanaImagePickerController.assetBundle, comment: "")
+                guard let self, let nohanaImagePickerController = self.nohanaImagePickerController else { return nil }
+                if nohanaImagePickerController.pickedAssetList.isPicked(asset) {
+                    let title = nohanaImagePickerController.config.strings.albumListTitle ?? NSLocalizedString("action.title.deselect", tableName: "NohanaImagePicker", bundle: nohanaImagePickerController.assetBundle, comment: "")
                     let deselect = UIAction(title: title, image: UIImage(systemName: "minus.circle"), attributes: [.destructive]) { _ in
-                        self.nohanaImagePickerController.dropAsset(asset)
+                        nohanaImagePickerController.dropAsset(asset)
                         collectionView.reloadSections(IndexSet(integer: indexPath.section))
                     }
                     return UIMenu(title: "", children: [deselect])
                 } else {
-                    let title = self.nohanaImagePickerController.config.strings.albumListTitle ?? NSLocalizedString("action.title.select", tableName: "NohanaImagePicker", bundle: self.nohanaImagePickerController.assetBundle, comment: "")
+                    let title = nohanaImagePickerController.config.strings.albumListTitle ?? NSLocalizedString("action.title.select", tableName: "NohanaImagePicker", bundle: nohanaImagePickerController.assetBundle, comment: "")
                     let select = UIAction(title: title, image: UIImage(systemName: "checkmark.circle")) { _ in
-                        self.nohanaImagePickerController.pickAsset(asset)
+                        nohanaImagePickerController.pickAsset(asset)
                         collectionView.reloadSections(IndexSet(integer: indexPath.section))
                     }
                     return UIMenu(title: "", children: [select])
@@ -299,7 +320,8 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
     /// Opens the detail list at the selected item. `image` is shown until the photo is loaded; the thumbnail is used
     /// when it is nil.
     private func prepareDetailList(_ assetListDetailViewController: AssetDetailListViewController, image: UIImage?) {
-        guard let selectedIndexPath = collectionView?.indexPathsForSelectedItems?.first,
+        guard let nohanaImagePickerController,
+              let selectedIndexPath = collectionView?.indexPathsForSelectedItems?.first,
               selectedIndexPath.section != 0,
               selectedIndexPath.section - 1 < dateSectionList.count else {
             return
@@ -339,7 +361,10 @@ class AssetListSelectableDateSectionController: UICollectionViewController, UICo
 
     // MARK: - IBSegueAction
     @IBSegueAction func makeDetailList(_ coder: NSCoder) -> AssetDetailListViewController? {
-        AssetDetailListViewController(coder: coder, nohanaImagePickerController: nohanaImagePickerController, photoKitAssetList: photoKitAssetList)
+        guard let nohanaImagePickerController else {
+            return nil
+        }
+        return AssetDetailListViewController(coder: coder, nohanaImagePickerController: nohanaImagePickerController, photoKitAssetList: photoKitAssetList)
     }
 }
 
@@ -354,7 +379,7 @@ extension AssetListSelectableDateSectionController: AssetDateSectionHeaderViewDe
 // MARK: - AssetCellDelegate
 extension AssetListSelectableDateSectionController: AssetCellDelegate {
     func didPushPickButton(cell: AssetCell) {
-        if let indexPath = collectionView.indexPath(for: cell) {
+        if let nohanaImagePickerController, let indexPath = collectionView.indexPath(for: cell) {
             let rowResetIndexPath = IndexPath(row: 0, section: indexPath.section)
             let header = collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: rowResetIndexPath) as? AssetDateSectionHeaderView
             let assets = dateSectionList[indexPath.section - 1].assetResult.map { PhotoKitAsset(asset: $0) }
@@ -368,10 +393,16 @@ extension AssetListSelectableDateSectionController: AssetCellDelegate {
 
 extension AssetListSelectableDateSectionController: PhotoAuthorizationLimitedCellDeletate {
     func didSelectAddPhotoButton(_ cell: PhotoAuthorizationLimitedCell) {
+        guard let nohanaImagePickerController else {
+            return
+        }
         nohanaImagePickerController.delegate?.nohanaImagePickerDidTapAddPhotoButton?(nohanaImagePickerController)
     }
     
     func didSelectAuthorizeAllPhotoButton(_ cell: PhotoAuthorizationLimitedCell) {
+        guard let nohanaImagePickerController else {
+            return
+        }
         nohanaImagePickerController.delegate?.nohanaImagePickerDidTapAuthorizeAllPhotoButton?(nohanaImagePickerController)
     }
 }
@@ -397,10 +428,11 @@ extension String {
 extension AssetListSelectableDateSectionController: PHPhotoLibraryChangeObserver {
     nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
         DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
+            // The picker may have been released while this was queued, e.g. while it is being dismissed.
+            guard let self, let nohanaImagePickerController = self.nohanaImagePickerController else { return }
 
             var removedAssets: [PhotoKitAsset] = []
-            self.nohanaImagePickerController.pickedAssetList.forEach { item in
+            nohanaImagePickerController.pickedAssetList.forEach { item in
                 if let asset = item as? PhotoKitAsset, let changeDetail = changeInstance.changeDetails(for: asset.asset) {
                     if changeDetail.objectWasDeleted {
                         removedAssets.append(asset)
@@ -408,10 +440,10 @@ extension AssetListSelectableDateSectionController: PHPhotoLibraryChangeObserver
                 }
             }
             for removedAsset in removedAssets {
-                self.nohanaImagePickerController.dropAsset(removedAsset)
+                nohanaImagePickerController.dropAsset(removedAsset)
             }
             if !removedAssets.isEmpty {
-                self.setToolbarTitle(self.nohanaImagePickerController)
+                self.setToolbarTitle(nohanaImagePickerController)
             }
 
             self.photoKitAssetList = PhotoKitAssetList(album: self.photoKitAssetList.assetList, mediaType: self.photoKitAssetList.mediaType, ascending: false)
@@ -426,11 +458,11 @@ extension AssetListSelectableDateSectionController: PHPhotoLibraryChangeObserver
 
 extension AssetListSelectableDateSectionController: UICollectionViewDataSourcePrefetching {
     func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
-        nohanaImagePickerController.thumbnailLoader.startCaching(prefetchAssets(at: indexPaths), targetSize: thumbnailSize)
+        nohanaImagePickerController?.thumbnailLoader.startCaching(prefetchAssets(at: indexPaths), targetSize: thumbnailSize)
     }
 
     func collectionView(_ collectionView: UICollectionView, cancelPrefetchingForItemsAt indexPaths: [IndexPath]) {
-        nohanaImagePickerController.thumbnailLoader.stopCaching(prefetchAssets(at: indexPaths), targetSize: thumbnailSize)
+        nohanaImagePickerController?.thumbnailLoader.stopCaching(prefetchAssets(at: indexPaths), targetSize: thumbnailSize)
     }
 
     // Section 0 is the limited photo access section; the date sections start at 1.
