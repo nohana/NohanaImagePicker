@@ -43,10 +43,14 @@ class RootViewController: UIViewController {
                                                                       shouldShowEmptyAlbum: nohanaImagePickerController.shouldShowMoment,
                                                                       ascending: !nohanaImagePickerController.canPickDateSection,
                                                                       customAssetCollection: nohanaImagePickerController.customAssetCollection,
-                                                                      handler: { [weak albumListViewController] in
+                                                                      handler: { [weak albumListViewController, weak nohanaImagePickerController] in
             DispatchQueue.main.async {
-                albumListViewController?.isLoading = false
-                albumListViewController?.applySnapshot()
+                // The albums are fetched in the background, so the picker may have been released by now.
+                guard let albumListViewController, nohanaImagePickerController != nil else {
+                    return
+                }
+                albumListViewController.isLoading = false
+                albumListViewController.applySnapshot()
             }
         })
         return albumListViewController
@@ -128,13 +132,14 @@ class RootViewController: UIViewController {
             shouldShowEmptyAlbum: nohanaImagePickerController.shouldShowEmptyAlbum,
             ascending: !nohanaImagePickerController.canPickDateSection,
             customAssetCollection: nohanaImagePickerController.customAssetCollection,
-            handler: { [weak self] in
+            handler: { [weak self, weak nohanaImagePickerController] in
                 guard let self = self else { return }
                 DispatchQueue.main.async { [weak self] in
-                    guard let self = self else  { return }
+                    // The albums are fetched in the background, so the picker may have been released by now.
+                    guard let self, let nohanaImagePickerController else { return }
                     guard let album = self.albumList.first else {
-                        let title = self.nohanaImagePickerController.config.strings.albumListEmptyMessage ?? NSLocalizedString("albumlist.empty.message", tableName: "NohanaImagePicker", bundle: self.nohanaImagePickerController.assetBundle, comment: "")
-                        let ok = self.nohanaImagePickerController.config.strings.albumListEmptyAlertButtonOK ?? NSLocalizedString("albumlist.empty.alert.button.ok", tableName: "NohanaImagePicker", bundle: self.nohanaImagePickerController.assetBundle, comment: "")
+                        let title = nohanaImagePickerController.config.strings.albumListEmptyMessage ?? NSLocalizedString("albumlist.empty.message", tableName: "NohanaImagePicker", bundle: nohanaImagePickerController.assetBundle, comment: "")
+                        let ok = nohanaImagePickerController.config.strings.albumListEmptyAlertButtonOK ?? NSLocalizedString("albumlist.empty.alert.button.ok", tableName: "NohanaImagePicker", bundle: nohanaImagePickerController.assetBundle, comment: "")
                         let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
                         alert.addAction(UIAlertAction(title: ok, style: .cancel, handler: nil))
                         self.present(alert, animated: true, completion: nil)
