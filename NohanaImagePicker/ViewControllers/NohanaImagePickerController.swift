@@ -149,6 +149,9 @@ open class NohanaImagePickerController: UIViewController {
         
         addChild(navigationController)
         view.addSubview(navigationController.view)
+        // Without this, constraints made from the initial frame stay active with the edge constraints below and
+        // conflict when the picker's size differs from the screen (e.g. iPhone Duo unfolded in landscape).
+        navigationController.view.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             navigationController.view.topAnchor.constraint(equalTo: view.topAnchor),
             navigationController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
